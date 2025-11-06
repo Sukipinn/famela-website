@@ -1,0 +1,525 @@
+Bagus — saya akan buatkan semuanya sekarang:
+
+1. **Satu file landing page lengkap (HTML + Tailwind + JS)** — modern, minimalis, dominan hitam & putih, responsif. Termasuk: halaman beranda (hero), daftar produk, halaman detail produk (modal), About, contact/WhatsApp CTA, dan formulir kontak sederhana (mengirim lewat wa.me).
+2. **Isi konten referensi** (copyable/edits) yang diambil dari sumber industri (dilengkapi sitasi).
+3. **PRD (Product Requirements Document)** lengkap dan terstruktur agar bisa langsung dipakai untuk di-*generate* oleh CLI AI atau developer.
+
+---
+
+# 1) Referensi isi konten (ringkas, dapat langsung diedit)
+
+Saya mengumpulkan praktik terbaik dan contoh deskripsi / struktur konten dari beberapa sumber untuk membantu menulis teks produk, penjelasan ukuran, dan CTA WhatsApp.
+
+* **Garis besar konten produk & halaman**:
+
+  * Judul produk singkat + model.
+  * Harga (format lokal).
+  * Deskripsi singkat (2–3 kalimat): manfaat + bahan + feel.
+  * Spesifikasi: ukuran tersedia, bahan, warna, petunjuk perawatan.
+  * Galeri foto (utama + detail).
+  * Panduan ukuran / fit guide jika relevan.
+    Sumber praktik terbaik: panduan product page & UX e-commerce. ([OuterBox][1])
+
+* **Gambar produk**: gunakan resolusi cukup besar (mis. ≥ 2000 px sisi terpanjang; webp/avif bila mungkin) supaya zoom/detail tetap tajam; siap sedia versi mobile crop/ratio square. ([Omi][2])
+
+* **WhatsApp CTA / “Click to chat”**: pakai `https://wa.me/<nomor>?text=<pesan-terenkode>` untuk membuka chat tanpa menyimpan nomor; untuk integrasi lanjutan bisa gunakan WhatsApp Business API / BSP. Untuk toko kecil, wa.me sudah cukup. ([WhatsApp Help Center][3])
+
+* **Ringkasan UX**: sertakan foto model/nilai skala (in-scale images), info pengiriman, kebijakan retur, dan review pelanggan agar konversi naik. ([Baymard Institute][4])
+
+Referensi tambahan yang saya gunakan untuk contoh copy/struktur halaman: itemscribe (contoh deskripsi sepatu), Shopify (image sizing), OuterBox / Baymard (best practices), WhatsApp docs (click-to-chat). (Sumber lengkap disertakan di bagian bawah.)
+
+---
+
+# 2) HTML / Tailwind landing page (single-file)
+
+Salin file di bawah sebagai `index.html`. File ini menggunakan Tailwind CDN (untuk produksi disarankan build & purge), data produk berupa array JS (placeholder images dari Unsplash / picsum). Ganti gambar & nomor WhatsApp sesuai kebutuhan.
+
+```html
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Akif Sendal — Katalog Sandal</title>
+  <meta name="description" content="Akif Sendal — koleksi sandal minimalis, nyaman, dan berkualitas. Temukan ukuran dan bahan favoritmu." />
+  <!-- Tailwind CDN (development) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Dominant black & white theme tweaks */
+    :root {
+      color-scheme: light;
+    }
+    body { background: #fff; color: #0f172a; }
+    .bg-theme { background: #0b0b0b; } /* black */
+    .text-theme { color: #0b0b0b; }
+    .card { background: white; border: 1px solid #e6e6e6; }
+    /* Dark hero text on black background - invert colors selectively */
+    .hero-title { color: #fff; }
+    .hero-sub { color: #d1d5db; }
+  </style>
+</head>
+<body class="antialiased font-sans">
+  <!-- NAV -->
+  <nav class="fixed w-full z-40 bg-white/80 backdrop-blur border-b">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-black text-white rounded flex items-center justify-center font-bold">AS</div>
+        <div class="hidden sm:block">
+          <div class="text-sm font-semibold">Akif Sendal</div>
+          <div class="text-xs text-gray-500">Katalog Sandal</div>
+        </div>
+      </a>
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#products" class="text-sm hover:underline">Produk</a>
+        <a href="#about" class="text-sm hover:underline">Tentang</a>
+        <a href="#contact" class="text-sm hover:underline">Kontak</a>
+        <a id="whatsappTop" href="#" target="_blank" class="ml-2 inline-flex items-center gap-2 px-4 py-2 border rounded text-sm">
+          Chat WhatsApp
+        </a>
+      </div>
+
+      <!-- mobile menu button -->
+      <div class="md:hidden">
+        <button id="mobileBtn" class="p-2 rounded border">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden px-4 pb-4">
+      <a href="#products" class="block py-2">Produk</a>
+      <a href="#about" class="block py-2">Tentang</a>
+      <a href="#contact" class="block py-2">Kontak</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="pt-20">
+    <section class="bg-theme text-white">
+      <div class="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 class="hero-title text-4xl md:text-5xl font-extrabold leading-tight">Akif Sendal</h1>
+          <p class="hero-sub mt-4 max-w-xl">Koleksi sandal minimalis, fungsional, dan nyaman — dirancang untuk keseharianmu. Pilih bahan premium, ukuran pas, dan desain abadi.</p>
+          <div class="mt-8 flex gap-3">
+            <a href="#products" class="px-6 py-3 bg-white text-black rounded font-medium shadow">Lihat Koleksi</a>
+            <a id="heroWhats" href="#" target="_blank" class="px-6 py-3 border rounded text-white">Pesan via WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="hidden md:block">
+          <div class="w-full h-64 rounded overflow-hidden border">
+            <img src="https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=1600&auto=format&fit=crop" alt="Sandal" class="w-full h-full object-cover"/>
+          </div>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <!-- PRODUCTS -->
+  <main>
+    <section id="products" class="max-w-6xl mx-auto px-6 py-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-semibold">Daftar Produk</h2>
+        <div class="text-sm text-gray-500">Filter: <select id="filter" class="ml-2 border px-2 py-1 rounded"><option value="all">Semua</option><option value="leather">Kulit</option><option value="rubber">Karet</option></select></div>
+      </div>
+
+      <div id="grid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Product cards generated by JS -->
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="bg-gray-50 py-12">
+      <div class="max-w-4xl mx-auto px-6">
+        <h3 class="text-xl font-semibold mb-3">Tentang Akif Sendal</h3>
+        <p class="text-gray-700 leading-relaxed">Akif Sendal berdiri dengan misi menghadirkan sandal berkualitas yang mengutamakan kenyamanan dan daya tahan. Setiap produk dirancang sederhana, fungsional, dan menggunakan bahan yang teruji — dari sol yang empuk hingga jahitan yang rapi. Kami melayani pemesanan perorangan dan grosir. Untuk pertanyaan atau pemesanan cepat, hubungi kami via WhatsApp.</p>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="max-w-3xl mx-auto px-6 py-12">
+      <h3 class="text-xl font-semibold mb-4">Kontak & Pemesanan</h3>
+      <p class="text-gray-600 mb-4">Isi formulir atau gunakan tombol WhatsApp untuk memesan langsung.</p>
+
+      <form id="contactForm" class="grid gap-3">
+        <input id="name" type="text" placeholder="Nama" class="border px-3 py-2 rounded" required />
+        <input id="phone" type="tel" placeholder="Nomor WhatsApp" class="border px-3 py-2 rounded" required />
+        <textarea id="message" rows="4" placeholder="Pesan (contoh: Pesan 1 pair Sandal Model X, ukuran 42)" class="border px-3 py-2 rounded"></textarea>
+        <div class="flex gap-3">
+          <button type="submit" class="px-4 py-2 bg-black text-white rounded">Kirim Pesan</button>
+          <button id="contactWhats" type="button" class="px-4 py-2 border rounded">Chat via WhatsApp</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t py-6 mt-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-sm text-gray-600">© <span id="year"></span> Akif Sendal — All rights reserved.</div>
+      <div class="flex items-center gap-4 text-sm">
+        <a href="#products" class="hover:underline">Produk</a>
+        <a href="#about" class="hover:underline">Tentang</a>
+        <a href="#contact" class="hover:underline">Kontak</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg max-w-4xl w-full overflow-auto max-h-[90vh]">
+      <div class="flex items-start justify-between p-4 border-b">
+        <h4 id="modalTitle" class="text-lg font-semibold">Nama Produk</h4>
+        <button id="closeModal" class="text-gray-500">Tutup ✕</button>
+      </div>
+      <div class="p-6 grid md:grid-cols-2 gap-6">
+        <div>
+          <div id="modalGallery" class="space-y-3">
+            <!-- gallery images -->
+          </div>
+        </div>
+        <div>
+          <div id="modalPrice" class="text-2xl font-bold mb-2">Rp 0</div>
+          <div id="modalDesc" class="text-gray-700 mb-4">Deskripsi singkat</div>
+
+          <ul id="specList" class="text-sm text-gray-600 space-y-2 mb-4">
+            <!-- specs -->
+          </ul>
+
+          <label class="block text-sm mb-2">Ukuran</label>
+          <div id="sizes" class="flex gap-2 flex-wrap mb-4"></div>
+
+          <div class="flex gap-3">
+            <button id="orderWhats" class="px-4 py-2 bg-black text-white rounded">Pesan via WhatsApp</button>
+            <button id="close2" class="px-4 py-2 border rounded">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script>
+    // CONFIG: ganti nomor WA di sini (format internasional tanpa +, contoh: 6281234567890)
+    const WA_NUMBER = "6281234567890"; // <-- Ganti dengan nomormu
+
+    // Sample product data (ganti dengan data nyata / fetch dari backend)
+    const products = [
+      {
+        id: "akf-001",
+        name: "Akif Classic Leather",
+        price: 249000,
+        short: "Sandal kulit premium, nyaman dipakai seharian.",
+        desc: "Sandal kulit asli dengan sol busa empuk dan tali jahit tangan. Cocok untuk jalan santai dan acara kasual.",
+        material: "Kulit asli (upper), sol EVA",
+        colors: ["Black", "Brown"],
+        sizes: ["39","40","41","42","43"],
+        images: [
+          "https://images.unsplash.com/photo-1528701800489-476f6a0b4b60?q=80&w=1600&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1600&auto=format&fit=crop"
+        ],
+        category: "leather"
+      },
+      {
+        id: "akf-002",
+        name: "Akif Urban Rubber",
+        price: 129000,
+        short: "Sandal karet ringan, anti slip untuk penggunaan sehari-hari.",
+        desc: "Sol karet fleksibel, bahan upper tahan air, cocok untuk aktivitas outdoor dan sehari-hari.",
+        material: "Karet & EVA",
+        colors: ["Black"],
+        sizes: ["38","39","40","41","42","43"],
+        images: [
+          "https://images.unsplash.com/photo-1542293787938-c9e299b88041?q=80&w=1600&auto=format&fit=crop"
+        ],
+        category: "rubber"
+      },
+      {
+        id: "akf-003",
+        name: "Akif Minimal Slide",
+        price: 99000,
+        short: "Slide minimal yang ringan dan mudah dipadukan.",
+        desc: "Desain tanpa tali, sol ergonomis, mudah ditata untuk outfit kasual.",
+        material: "Synthetic upper, EVA sole",
+        colors: ["White", "Black"],
+        sizes: ["38","39","40","41","42"],
+        images: [
+          "https://images.unsplash.com/photo-1543383204-76d9a7f5f0f6?q=80&w=1600&auto=format&fit=crop"
+        ],
+        category: "rubber"
+      }
+    ];
+
+    // UTILS
+    const formatRp = (v) => {
+      return 'Rp ' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    };
+
+    // Render grid
+    const grid = document.getElementById('grid');
+    function renderGrid(filter = 'all') {
+      grid.innerHTML = "";
+      const list = products.filter(p => filter === 'all' ? true : p.category === filter);
+      list.forEach(p => {
+        const card = document.createElement('article');
+        card.className = "card p-4 rounded shadow-sm";
+        card.innerHTML = `
+          <div class="w-full h-48 overflow-hidden rounded mb-3 border">
+            <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover">
+          </div>
+          <h4 class="font-semibold">${p.name}</h4>
+          <div class="text-sm text-gray-500 mb-2">${p.short}</div>
+          <div class="flex items-center justify-between">
+            <div class="font-bold">${formatRp(p.price)}</div>
+            <div>
+              <button data-id="${p.id}" class="openDetail px-3 py-1 border rounded text-sm">Detail</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      attachDetailButtons();
+    }
+
+    function attachDetailButtons(){
+      document.querySelectorAll('.openDetail').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const id = btn.getAttribute('data-id');
+          openModal(id);
+        });
+      });
+    }
+
+    // Modal
+    const modal = document.getElementById('productModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalGallery = document.getElementById('modalGallery');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalDesc = document.getElementById('modalDesc');
+    const specList = document.getElementById('specList');
+    const sizesEl = document.getElementById('sizes');
+
+    function openModal(id){
+      const p = products.find(x=>x.id===id);
+      modalTitle.textContent = p.name;
+      modalGallery.innerHTML = p.images.map(img=>`<div class="w-full h-48 overflow-hidden border rounded"><img src="${img}" class="w-full h-full object-cover"></div>`).join('');
+      modalPrice.textContent = formatRp(p.price);
+      modalDesc.textContent = p.desc;
+      specList.innerHTML = `
+        <li><strong>Bahan:</strong> ${p.material}</li>
+        <li><strong>Warna:</strong> ${p.colors.join(', ')}</li>
+        <li><strong>Kategori:</strong> ${p.category}</li>
+      `;
+      sizesEl.innerHTML = p.sizes.map(s=>`<button class="px-3 py-1 border rounded sizeBtn">${s}</button>`).join(' ');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // bind order whatsapp
+      document.getElementById('orderWhats').onclick = ()=> {
+        const text = encodeURIComponent(`Halo, saya mau pesan: ${p.name} - ukuran ${p.sizes[0]} (tulis ukuran yang diinginkan)`);
+        window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
+      };
+    }
+
+    document.getElementById('closeModal').addEventListener('click', ()=> { modal.classList.add('hidden'); });
+    document.getElementById('close2').addEventListener('click', ()=> { modal.classList.add('hidden'); });
+
+    // contact form
+    document.getElementById('contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.replace(/\D/g,'');
+      const message = document.getElementById('message').value.trim();
+      const text = encodeURIComponent(`Halo, saya ${name}. ${message || 'Saya ingin memesan.'} (No:${phone})`);
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
+    });
+
+    document.getElementById('contactWhats').addEventListener('click', ()=>{
+      const text = encodeURIComponent(`Halo, saya ingin tahu stok dan harga.`);
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
+    });
+
+    // Hero & top whatsapp
+    document.getElementById('heroWhats').addEventListener('click', (e)=>{
+      e.preventDefault();
+      const text = encodeURIComponent('Halo, saya tertarik dengan koleksi Akif Sendal. Mohon info stok & harga.');
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
+    });
+    document.getElementById('whatsappTop').addEventListener('click', (e)=>{
+      e.preventDefault();
+      const text = encodeURIComponent('Halo, saya mau info produk.');
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
+    });
+
+    // Mobile menu
+    document.getElementById('mobileBtn').addEventListener('click', ()=>{
+      const m = document.getElementById('mobileMenu');
+      m.classList.toggle('hidden');
+    });
+
+    // Filter
+    document.getElementById('filter').addEventListener('change', (e)=> renderGrid(e.target.value));
+
+    // init
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderGrid();
+
+  </script>
+</body>
+</html>
+```
+
+**Catatan teknis & rekomendasi produksi**
+
+* Untuk produksi: jangan gunakan Tailwind CDN; gunakan build step (Tailwind CLI/postcss) agar ukuran CSS optimal.
+* Gambar: gunakan WebP/AVIF dan sediakan versi 2k untuk zoom. (Rekomendasi ukuran produk: ≥2000px). ([Omi][2])
+* Untuk formulir kontak produksi: gunakan server-side validation atau integrasi WhatsApp Business API jika ingin melacak percakapan. ([WhatsApp Business][5])
+
+---
+
+# 3) PRD (Product Requirements Document) — "Akif Sendal" (lengkap & siap CLI AI)
+
+Gunakan PRD ini untuk generate code / story di CLI AI. Saya susun ringkas tapi detail: fitur, user stories, acceptance criteria, data model, endpoints, desain & asset list.
+
+## 1. Ringkasan singkat
+
+* Nama produk: **Akif Sendal** (web katalog sandal).
+* Tujuan: menampilkan katalog sandal, memudahkan pengunjung melihat detail & memesan lewat WhatsApp, UX minimalis, mobile-first, dominan warna hitam-putih.
+
+## 2. Target pengguna
+
+* Pembeli individu umur 18–45, mencari sandal kasual/harian.
+* Reseller / toko kecil yang ingin beli grosir (fitur pesanan massal bisa ditambahkan nanti).
+
+## 3. Fitur utama (MVP)
+
+1. Landing / Home (hero + CTA).
+2. Halaman Daftar Produk (grid): foto, nama, harga, deskripsi singkat.
+3. Halaman Detail Produk (modal atau page): galeri foto, ukuran, bahan, warna, spesifikasi.
+4. Form Kontak & Tombol Chat WhatsApp (wa.me link prefilled).
+5. About Page (profil toko).
+6. Responsif (mobile-first).
+7. Filtering sederhana (kategori / bahan).
+8. SEO dasar (meta tags, structured data minimal - product schema).
+
+## 4. User stories (contoh)
+
+* US-01: Sebagai pengunjung, saya ingin melihat daftar produk sehingga saya bisa memilih satu.
+* US-02: Sebagai pengunjung, saya ingin melihat detail produk (ukuran & bahan) sehingga saya tahu benar sebelum pesan.
+* US-03: Sebagai pengunjung, saya ingin memesan via WhatsApp dengan teks pra-diisi sehingga proses order cepat.
+* US-04: Sebagai admin, saya ingin menambah/ubah data produk lewat file JSON/CSV (future feature).
+
+## 5. Acceptance criteria (contoh)
+
+* AC-01: Daftar produk menampilkan gambar, nama, harga, dan tombol detail untuk setiap item.
+* AC-02: Detail menampilkan ukuran tertera dan tombol “Pesan via WhatsApp” yang membuka chat dengan teks terisi.
+* AC-03: Halaman responsif hingga 320px width, tata letak grid berubah 1/2/3 kolom sesuai breakpoint.
+* AC-04: Semua gambar memiliki `alt` dan dimuat via `img` responsive (srcset dianjurkan).
+
+## 6. Data model (JSON example)
+
+```json
+{
+  "id":"akf-001",
+  "name":"Akif Classic Leather",
+  "price":249000,
+  "short":"Sandal kulit premium",
+  "desc":"Detail lengkap...",
+  "material":"Kulit asli",
+  "colors":["Black","Brown"],
+  "sizes":["39","40","41"],
+  "images":["/img/p1-1.jpg","/img/p1-2.jpg"],
+  "category":"leather",
+  "stock": 12
+}
+```
+
+## 7. Endpoints (opsional/untuk backend di masa depan)
+
+* `GET /api/products` — list produk (filter query `?category=leather`).
+* `GET /api/products/:id` — detail produk.
+* `POST /api/contact` — optional, menyimpan kontak (jika tidak menggunakan wa.me).
+* Note: MVP bisa di-*static* (JSON file) tanpa backend.
+
+## 8. UI / Design tokens
+
+* Primary colors: `#000000` (black), `#ffffff` (white).
+* Accent: `#111827` (gelap), teks sekunder `#6b7280`.
+* Font: system stack (Inter atau Roboto di masa depan).
+* Spacing: gunakan Tailwind spacing scale default.
+
+## 9. Assets list (untuk dev)
+
+* Foto produk (min 3 view per product), ukuran master ≥ 2000px.
+* Logo versi hitam & putih (SVG).
+* Favicon 32x32 (SVG/PNG).
+* Social preview image (1200x630).
+
+## 10. Tracking & analytics (opsional)
+
+* Google Analytics / Tag Manager (production).
+* Event: `view_product`, `click_whatsapp`, `add_to_cart` (future).
+
+## 11. Keamanan & privasi
+
+* Jangan simpan nomor WhatsApp pengguna kecuali dengan izin (untuk privacy).
+* Jika menambah backend kontak, simpan data minimal & enkripsi at rest.
+
+## 12. Tasks untuk CLI AI / dev
+
+* Generate static site with Tailwind; pages: index.html (with sections), products.json, images folder.
+* Implement product modal & wa.me links.
+* Setup build pipeline: Tailwind CLI -> CSS output, minify assets.
+* Provide README with deploy instructions (GitHub Pages / Netlify).
+
+## 13. Acceptance checklist (MVP)
+
+* [ ] Index.html load & render grid.
+* [ ] Modal detail muncul & tampil data.
+* [ ] WhatsApp link membuka chat (nomor dikonfigurasi).
+* [ ] Mobile view OK (<= 375px).
+* [ ] SEO meta tags ada.
+
+---
+
+# 4) Contoh copy teks (siap pakai) — bisa langsung dimasukkan ke HTML
+
+**Hero title:** Akif Sendal — Sederhana. Nyaman. Tahan lama.
+**Hero subtitle:** Koleksi sandal minimalis berkualitas yang mendukung kegiatan sehari-hari. Bahan teruji, sol empuk, desain timeless.
+**About (singkat):** Akif Sendal berdiri untuk menghadirkan sandal yang menggabungkan kenyamanan dan estetika sederhana. Kami memilih bahan berkualitas, proses produksi rapi, dan kontrol kualitas untuk memastikan setiap pasang nyaman dipakai seharian.
+**Contoh deskripsi produk (1):** "Akif Classic Leather — sandal kulit premium dengan sol EVA empuk. Jahitan tangan yang rapi dan tali kulit yang nyaman. Cocok untuk jalan santai atau tampilan kasual."
+**CTA WhatsApp:** "Halo, saya tertarik produk {NAMA_PRODUK}. Mohon info stok & ukuran." (akan diisi otomatis)
+
+---
+
+# 5) Sumber & referensi (bahan bacaan yang saya pakai)
+
+1. Ecommerce product page best practices — OuterBox / summary. ([OuterBox][1])
+2. WhatsApp Click-to-chat (how to) — WhatsApp FAQ. ([WhatsApp Help Center][3])
+3. Product images best practices / sizes (2025) — OMI / Shopify articles. ([Omi][2])
+4. Product page UX guidance — Baymard Institute / Nielsen Norman Group. ([Baymard Institute][4])
+5. WhatsApp Business & commerce guidance — WhatsApp for business / Meta dev pages. ([WhatsApp Business][5])
+
+---
+
+# 6) Langkah selanjutnya yang saya rekomendasikan
+
+* Ganti `WA_NUMBER` di script dengan nomor bisnis Anda (format internasional tanpa +).
+* Ganti gambar placeholder dengan foto produksi (≥2000px), optimalkan ke WebP. ([Shopify][6])
+* Jika butuh integrasi pesanter (tracking) atau order management, kita bisa tambahkan backend sederhana (Node/Express + Airtable / Google Sheets).
+* Untuk deploy cepat: gunakan GitHub Pages atau Netlify (static site).
+
+---
+
+Kalau mau, saya bisa:
+
+* Menghasilkan file ZIP berisi `index.html` + `products.json` + README (saya bisa buat di sini dan sediakan link download).
+* Atau bantu convert ke multi-page (mis. `/product/:id` route) menggunakan routing sederhana (JS) atau Next.js.
+
+Mau saya lanjutkan membuat file ZIP + `products.json` sekarang?
+
+[1]: https://www.outerboxdesign.com/articles/cro/ecommerce-product-page-best-practices/?utm_source=chatgpt.com "9 Best Practices for eCommerce Product Pages"
+[2]: https://omi.so/resources/blog/product-images-best-practices?utm_source=chatgpt.com "eCommerce product images | 12 best practices for ..."
+[3]: https://faq.whatsapp.com/5913398998672934?utm_source=chatgpt.com "How to use click to chat"
+[4]: https://baymard.com/blog/current-state-ecommerce-product-page-ux?utm_source=chatgpt.com "Product Page UX Best Practices 2025"
+[5]: https://business.whatsapp.com/blog/why-e-commerce-needs-whatsapp?utm_source=chatgpt.com "Why Your Ecommerce Business Needs WhatsApp ..."
+[6]: https://www.shopify.com/id/blog/image-sizes?utm_source=chatgpt.com "Website Image Size Guidelines for 2025"
